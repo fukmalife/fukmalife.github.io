@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Sensitive Matter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
+            transition: background-color 0.5s ease-in-out;
+        }
+        .bg-pink {
+            background-color: #f472b6; /* A nice pink color */
+        }
+        .bg-dark-blue {
+            background-color: #1e3a8a; /* A dark blue color */
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="text-white flex items-center justify-center min-h-screen p-4 relative">
+
+    <h1 id="main-title" class="absolute top-8 left-1/2 -translate-x-1/2 text-2xl md:text-3xl font-bold text-white text-opacity-90 tracking-wider">"apply happy music"</h1>
+
+    <div id="game-container" class="w-full max-w-lg mx-auto bg-gray-800 bg-opacity-80 rounded-2xl shadow-2xl p-6 md:p-8 text-center flex flex-col min-h-[300px] justify-center backdrop-blur-sm">
+        
+        <!-- Initial Screen -->
+        <div id="start-screen">
+            <h1 class="text-xl md:text-2xl font-semibold text-cyan-400 mb-8">This matter is very sensitive and would either give you your peace of mind or apply salt into the wound.</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button id="start-yes" class="choice-btn bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg">Yes</button>
+                <button id="start-no" class="choice-btn bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg">No</button>
+            </div>
+        </div>
+
+        <!-- Confirmation 1 -->
+        <div id="confirm1-screen" class="hidden relative min-h-[150px]">
+            <h1 class="text-3xl md:text-4xl font-bold text-cyan-400 pt-16">Are you sure?</h1>
+            <button id="confirm1-no" class="choice-btn absolute top-0 left-0 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg">No</button>
+            <button id="confirm1-yes" class="choice-btn absolute top-0 right-0 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg animate-pulse">Yes</button>
+        </div>
+        
+        <!-- Confirmation 2 -->
+        <div id="confirm2-screen" class="hidden relative min-h-[150px]">
+             <h1 class="text-3xl md:text-4xl font-bold text-cyan-400">Are you really sure?</h1>
+             <button id="confirm2-no" class="choice-btn absolute bottom-0 right-0 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg">No</button>
+             <button id="confirm2-yes" class="choice-btn absolute top-0 left-0 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg">Yes</button>
+        </div>
+        
+        <!-- Insult Screen -->
+        <div id="insult-screen" class="hidden w-full">
+            <h2 class="text-xl md:text-2xl font-semibold mb-8">tangina ka baka di ikaw yan don ka nga istorbo depota</h2>
+            <div class="flex flex-col gap-4">
+                <button id="insult-yes-herich" class="choice-btn bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg">Yes, ako to si herich</button>
+                <button id="insult-no-natoy" class="choice-btn bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-4 rounded-lg">No, ako to si natoy yung mahal na mahal ka</button>
+            </div>
+        </div>
+        
+        <!-- Proceed Screen -->
+        <div id="proceed-screen" class="hidden">
+             <h1 class="text-2xl font-bold mb-8">Okay, get ready.</h1>
+             <button id="proceed-btn" class="w-full choice-btn bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg text-xl shadow-lg transition duration-300">Yes, I'm ready</button>
+        </div>
+        
+        <!-- Question Choices Screen -->
+        <div id="question-choices-screen" class="hidden w-full">
+            <h2 class="text-xl md:text-2xl font-semibold mb-8">Choose a topic to address:</h2>
+            <div id="choices-container" class="flex flex-col gap-4">
+                <!-- Question buttons will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Answer Display Screen -->
+        <div id="answer-display-screen" class="hidden w-full">
+            <h2 id="selected-question" class="text-xl md:text-2xl font-semibold mb-6"></h2>
+            <div id="answer-content" class="bg-gray-700 p-4 rounded-lg text-left mb-6 min-h-[80px] max-h-64 overflow-y-auto">
+                <!-- Answer will be dynamically inserted here -->
+            </div>
+            <button id="back-to-choices-btn" class="w-full choice-btn bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg text-lg transition duration-300">Back to Topics</button>
+        </div>
+
+        <!-- End Screen (User says 'No') -->
+        <div id="end-screen" class="hidden">
+             <p class="text-lg text-gray-400 mb-8">Okay fine then, it's not like I'm forcing you. Hays, why did you even open this stupid thing?</p>
+             <button id="restart-btn" class="w-full choice-btn bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg text-xl shadow-lg transition duration-300">Start Over</button>
+        </div>
+        
+        <!-- Final Insult Screen -->
+        <div id="final-insult-screen" class="hidden">
+             <p class="text-lg text-gray-400 mb-8">sabi na nga ba don ka nga kingina mo ka talaga para kang papa mo</p>
+             <button id="restart-final-insult-btn" class="w-full choice-btn bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg text-xl shadow-lg transition duration-300">Start Over</button>
+        </div>
+        
+        <!-- Final Questions Screen -->
+        <div id="final-questions-screen" class="hidden w-full">
+            <h2 class="text-2xl font-bold mb-8">so what now</h2>
+            <div id="final-choices-container" class="flex flex-col gap-4">
+                 <!-- Final question buttons will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Final Answer Screen -->
+        <div id="final-answer-screen" class="hidden w-full">
+            <h2 id="final-answer-question" class="text-xl md:text-2xl font-semibold mb-6"></h2>
+            <div id="final-answer-content" class="bg-gray-700 p-4 rounded-lg text-left mb-6 min-h-[80px] max-h-64 overflow-y-auto">
+                <!-- Final Answer will be dynamically inserted here -->
+            </div>
+            <button id="back-to-final-choices-btn" class="w-full choice-btn bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg text-lg transition duration-300">Back to Final Topics</button>
+        </div>
+        
+        <!-- True End Screen -->
+        <div id="true-end-screen" class="hidden w-full">
+            <h2 class="text-2xl font-bold mb-4">Peace of mind</h2>
+            <p class="text-gray-400 mb-6 text-sm">After all that I wish you good health better lifestyle and a better future if the questions Ive provided is lacking aswell as my answers towards each questionthen ask me about it yourself through my number since thats the only thing (I think) that would allow you to be in contact with me or ask natoy (gabo) if your uncomfortable with it however if ikaw nga yan si natoy (gabo) love you pre and Im sorry for every single thing aswell</p>
+            <button id="restart-from-end-btn" class="w-full choice-btn bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg text-xl shadow-lg transition duration-300">bye ^^</button>
+        </div>
+
+    </div>
+
+    <script>
+        const bodyEl = document.body;
+        // Screen elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            confirm1: document.getElementById('confirm1-screen'),
+            confirm2: document.getElementById('confirm2-screen'),
+            insult: document.getElementById('insult-screen'),
+            proceed: document.getElementById('proceed-screen'),
+            questionChoices: document.getElementById('question-choices-screen'),
+            answerDisplay: document.getElementById('answer-display-screen'),
+            end: document.getElementById('end-screen'),
+            finalInsult: document.getElementById('final-insult-screen'),
+            finalQuestions: document.getElementById('final-questions-screen'),
+            finalAnswer: document.getElementById('final-answer-screen'),
+            trueEnd: document.getElementById('true-end-screen')
+        };
+        
+        // Dynamic content elements
+        const mainTitleEl = document.getElementById('main-title');
+        const choicesContainer = document.getElementById('choices-container');
+        const selectedQuestionEl = document.getElementById('selected-question');
+        const answerContentEl = document.getElementById('answer-content');
+        const finalChoicesContainer = document.getElementById('final-choices-container');
+        const finalAnswerQuestionEl = document.getElementById('final-answer-question');
+        const finalAnswerContentEl = document.getElementById('final-answer-content');
+
+        // Buttons
+        const startYesBtn = document.getElementById('start-yes');
+        const startNoBtn = document.getElementById('start-no');
+        const confirm1YesBtn = document.getElementById('confirm1-yes');
+        const confirm1NoBtn = document.getElementById('confirm1-no');
+        const confirm2YesBtn = document.getElementById('confirm2-yes');
+        const confirm2NoBtn = document.getElementById('confirm2-no');
+        const insultYesHerichBtn = document.getElementById('insult-yes-herich');
+        const insultNoNatoyBtn = document.getElementById('insult-no-natoy');
+        const proceedBtn = document.getElementById('proceed-btn');
+        const backToChoicesBtn = document.getElementById('back-to-choices-btn');
+        const backToFinalChoicesBtn = document.getElementById('back-to-final-choices-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const restartFinalInsultBtn = document.getElementById('restart-final-insult-btn');
+        const restartFromEndBtn = document.getElementById('restart-from-end-btn');
+
+
+        // Data
+        const initialQuestions = [
+            "What happened?",
+            "Why did you do it?",
+            "Did you even think of what I would feel?",
+            "Did you have a goal for what you did?"
+        ];
+        
+        const answers = {
+            "What happened?": "I was informed of what you felt regarding on the relationship and it really was a full 180 on what I think about us moreso on myself",
+            "Why did you do it?": "Its my love language to be clingy yes I know that I took it too much but your body wasnt really my intention in doing so and I swear on that to every single thing mamatay man ako and if I did die before sending this then thats your answer sorry if I was being selfish and sorry if I wasn’t aware of my actions towards you",
+            "Did you even think of what I would feel?": "I did but I guess it was the opposite of what I thought would be if I could only go to the past I would warn myself each morning and each night for eternity but once done is done and all I wanted was for you to have a peace of mind after all of the things I did",
+            "Did you have a goal for what you did?": "No as I said sex is something that I would never do to someone who I don’t have a relationship with but the actions I did towards you is still connected by it and Im really sorry I would even go down on my knees (ayo) just for you to find peace in your life"
+        };
+        
+        const finalQA = {
+            "What will you do after all of this (knowing ikaw talaga si natoy)": "I don’t know maybe work on myself mentally and physically as your reading this you could probably see that Ive blocked all your social media accounts not because I wanna avoid you but I just wanna let you have your peace of mind",
+            "Whats your goal in doing this now?": "My goal is for you to be aware of what I thought about all of this and maybe it will serve as for you to have a peace of mind I just want whats best for you now since I know it brought you trauma and what I did in the past is something I couldn’t change even if I wanted too I didn’t do this for the sake of forgiveness like hate me all you want I deserve every single thing and if this thing that I’ve made applied salt into the wound then I should probably go to hell at this point willingly and I mean every single thing on what I said hate me all you want but I will still pray for you to have your peace in your own life"
+        };
+        const initialFinalQuestions = Object.keys(finalQA);
+
+        let remainingQuestions = [];
+        let remainingFinalQuestions = [];
+
+        // Function to switch between screens
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            if (screens[screenName]) {
+                screens[screenName].classList.remove('hidden');
+            }
+        }
+        
+        // Renders the first set of questions
+        function displayQuestionChoices() {
+            if (remainingQuestions.length === 0) {
+                displayFinalQuestionChoices();
+                return;
+            }
+
+            bodyEl.classList.remove('bg-pink');
+            bodyEl.classList.add('bg-dark-blue');
+            mainTitleEl.textContent = '"apply sad music"';
+            choicesContainer.innerHTML = ''; 
+            
+            remainingQuestions.forEach((questionText, index) => {
+                const button = document.createElement('button');
+                button.textContent = questionText;
+                button.classList.add('choice-btn', 'bg-gray-600', 'hover:bg-gray-700', 'text-white', 'font-semibold', 'py-3', 'px-4', 'rounded-lg', 'w-full', 'text-left');
+                button.addEventListener('click', () => selectQuestion(index));
+                choicesContainer.appendChild(button);
+            });
+
+            showScreen('questionChoices');
+        }
+        
+        // Handles selecting a question from the first set
+        function selectQuestion(questionIndex) {
+            const selectedQuestion = remainingQuestions[questionIndex];
+            remainingQuestions.splice(questionIndex, 1);
+            selectedQuestionEl.textContent = selectedQuestion;
+            answerContentEl.innerHTML = `<p class="text-white whitespace-pre-wrap">${answers[selectedQuestion]}</p>`;
+            showScreen('answerDisplay');
+        }
+
+        // Renders the final set of questions
+        function displayFinalQuestionChoices() {
+            if (remainingFinalQuestions.length === 0) {
+                showScreen('trueEnd');
+                return;
+            }
+
+            finalChoicesContainer.innerHTML = '';
+            remainingFinalQuestions.forEach((questionText, index) => {
+                const button = document.createElement('button');
+                button.textContent = questionText;
+                button.classList.add('choice-btn', 'bg-gray-600', 'hover:bg-gray-700', 'text-white', 'font-semibold', 'py-3', 'px-4', 'rounded-lg', 'w-full', 'text-left');
+                button.addEventListener('click', () => selectFinalQuestion(index));
+                finalChoicesContainer.appendChild(button);
+            });
+            showScreen('finalQuestions');
+        }
+
+        // Handles selecting a question from the final set
+        function selectFinalQuestion(questionIndex) {
+            const selectedQuestion = remainingFinalQuestions[questionIndex];
+            remainingFinalQuestions.splice(questionIndex, 1);
+            finalAnswerQuestionEl.textContent = selectedQuestion;
+            finalAnswerContentEl.innerHTML = `<p class="text-white whitespace-pre-wrap">${finalQA[selectedQuestion]}</p>`;
+            showScreen('finalAnswer');
+        }
+        
+        // Resets the game to the beginning
+        function reset() {
+             bodyEl.classList.remove('bg-dark-blue');
+             bodyEl.classList.add('bg-pink');
+             mainTitleEl.textContent = '"apply happy music"';
+             remainingQuestions = [...initialQuestions]; 
+             remainingFinalQuestions = [...initialFinalQuestions];
+             showScreen('start');
+        }
+
+        // --- Event Listeners ---
+        startYesBtn.addEventListener('click', () => showScreen('confirm1'));
+        startNoBtn.addEventListener('click', () => showScreen('end'));
+        confirm1YesBtn.addEventListener('click', () => showScreen('confirm2'));
+        confirm1NoBtn.addEventListener('click', () => showScreen('end'));
+        confirm2YesBtn.addEventListener('click', () => showScreen('insult'));
+        confirm2NoBtn.addEventListener('click', () => showScreen('end'));
+        insultYesHerichBtn.addEventListener('click', () => showScreen('proceed'));
+        insultNoNatoyBtn.addEventListener('click', () => showScreen('finalInsult'));
+        
+        proceedBtn.addEventListener('click', displayQuestionChoices);
+        backToChoicesBtn.addEventListener('click', displayQuestionChoices);
+        backToFinalChoicesBtn.addEventListener('click', displayFinalQuestionChoices);
+
+        restartBtn.addEventListener('click', reset);
+        restartFinalInsultBtn.addEventListener('click', reset);
+        restartFromEndBtn.addEventListener('click', reset);
+
+        // --- Initial state ---
+        reset();
+    </script>
+</body>
+</html>
